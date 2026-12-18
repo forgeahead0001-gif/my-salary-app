@@ -2,64 +2,295 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5fa">
-  <title>給与管理</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px 18px;
-      background: #f7f5fa;
-      color: #292532;
-      font-family: -apple-system, sans-serif;
-    }
-    h1 { font-size: 25px; }
-    .card {
-      background: white;
-      padding: 20px;
-      border-radius: 18px;
-      margin: 14px 0;
-    }
-    .label { color: #777; font-size: 13px; }
-    .amount { font-size: 30px; font-weight: bold; }
-    .menu {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .menu div {
-      background: white;
-      padding: 22px 10px;
-      text-align: center;
-      border-radius: 15px;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5fa">
+<title>給与管理</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 22px 16px 40px;
+  background: #f7f5fa;
+  color: #302b38;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+h1 { font-size: 25px; margin: 5px 0; }
+h2 { font-size: 19px; margin: 0 0 15px; }
+p { margin: 5px 0; }
+.card {
+  background: white;
+  border-radius: 17px;
+  padding: 18px;
+  margin: 14px 0;
+  box-shadow: 0 2px 10px #00000008;
+}
+.label { color: #77717e; font-size: 13px; }
+.amount { font-size: 30px; font-weight: bold; }
+input, button {
+  font: inherit;
+}
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd7e5;
+  border-radius: 10px;
+  background: white;
+  margin: 6px 0 15px;
+  color: #302b38;
+  min-height: 46px;
+}
+button {
+  border: 0;
+  border-radius: 11px;
+  padding: 13px;
+  background: #8064a8;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:active { opacity: .75; }
+.main-button { width: 100%; }
+.delete-button {
+  background: #f4eeee;
+  color: #a44b4b;
+  padding: 9px 13px;
+  font-size: 13px;
+}
+.shift-item {
+  border: 1px solid #eee9f2;
+  border-radius: 12px;
+  padding: 13px;
+  margin-top: 10px;
+}
+.shift-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.shift-name { font-weight: bold; }
+.shift-time { font-size: 14px; margin-top: 8px; }
+.small { color: #77717e; font-size: 12px; }
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.empty {
+  color: #88818f;
+  text-align: center;
+  padding: 24px 5px;
+  font-size: 14px;
+}
+hr { border: 0; border-top: 1px solid #eee9f2; margin: 17px 0; }
+</style>
 </head>
 <body>
+
+<header>
   <h1>給与管理</h1>
-  <p>自分専用のお給料管理アプリ</p>
+  <p class="label">自分専用のお給料管理アプリ</p>
+</header>
 
-  <div class="card">
-    <p class="label">今月の総支給予定</p>
-    <div class="amount">¥0</div>
+<div class="card">
+  <p class="label">今月の勤務時間</p>
+  <div class="amount" id="totalHours">0時間</div>
+  <p class="small" id="totalDays">勤務日数 0日</p>
+</div>
+
+<div class="card">
+  <h2>📅 シフトを登録</h2>
+
+  <label class="label" for="workDate">勤務日</label>
+  <input type="date" id="workDate">
+
+  <label class="label" for="workplace">勤務先</label>
+  <input type="text" id="workplace" placeholder="勤務先の名前">
+
+  <div class="row">
+    <div>
+      <label class="label" for="startTime">出勤時刻</label>
+      <input type="time" id="startTime" value="16:00">
+    </div>
+    <div>
+      <label class="label" for="endTime">退勤時刻</label>
+      <input type="time" id="endTime" value="21:45">
+    </div>
   </div>
 
-  <div class="card">
-    <p class="label">今月の勤務時間</p>
-    <div class="amount">0時間</div>
-  </div>
+  <label class="label" for="breakTime">休憩時間（分）</label>
+  <input type="number" id="breakTime" value="0" min="0" step="1">
 
-  <h3>メニュー</h3>
-  <div class="menu">
-    <div>📅 シフト管理</div>
-    <div>🧮 給与計算</div>
-    <div>💰 入金管理</div>
-    <div>🏢 勤務先設定</div>
-    <div>📊 収支確認</div>
-    <div>💾 データ保存</div>
+  <label class="label" for="memo">メモ（任意）</label>
+  <input type="text" id="memo" placeholder="メモを入力">
+
+  <button class="main-button" onclick="addShift()">＋ シフトを登録する</button>
+  <p class="small" id="message"></p>
+</div>
+
+<div class="card">
+  <h2>📋 勤務履歴</h2>
+
+  <label class="label" for="monthFilter">表示する月</label>
+  <input type="month" id="monthFilter">
+
+  <div id="shiftList">
+    <div class="empty">まだ勤務データがありません</div>
   </div>
+</div>
+
+<script>
+const STORAGE_KEY = "salaryAppShifts";
+
+function loadShifts() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+let shifts = loadShifts();
+
+function saveShifts() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
+}
+
+function localDateString(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+document.getElementById("workDate").value = localDateString();
+document.getElementById("monthFilter").value =
+  localDateString().slice(0, 7);
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+function getWorkMinutes(start, end, breakMinutes) {
+  const [sh, sm] = start.split(":").map(Number);
+  const [eh, em] = end.split(":").map(Number);
+
+  let minutes = (eh * 60 + em) - (sh * 60 + sm);
+  if (minutes <= 0) minutes += 24 * 60;
+
+  return minutes - breakMinutes;
+}
+
+function formatHours(minutes) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m ? `${h}時間${m}分` : `${h}時間`;
+}
+
+function addShift() {
+  const date = document.getElementById("workDate").value;
+  const workplace = document.getElementById("workplace").value.trim();
+  const start = document.getElementById("startTime").value;
+  const end = document.getElementById("endTime").value;
+  const breakMinutes = Number(document.getElementById("breakTime").value);
+  const memo = document.getElementById("memo").value.trim();
+  const message = document.getElementById("message");
+
+  if (!date || !workplace || !start || !end) {
+    message.textContent = "日付・勤務先・出勤・退勤を入力してね。";
+    return;
+  }
+
+  if (!Number.isInteger(breakMinutes) || breakMinutes < 0) {
+    message.textContent = "休憩時間を正しく入力してね。";
+    return;
+  }
+
+  const minutes = getWorkMinutes(start, end, breakMinutes);
+
+  if (minutes <= 0) {
+    message.textContent = "勤務時間と休憩時間を確認してね。";
+    return;
+  }
+
+  shifts.push({
+    id: Date.now() + Math.random(),
+    date,
+    workplace,
+    start,
+    end,
+    breakMinutes,
+    memo,
+    minutes
+  });
+
+  saveShifts();
+  document.getElementById("workplace").value = "";
+  document.getElementById("memo").value = "";
+  document.getElementById("breakTime").value = "0";
+  message.textContent = "登録しました！";
+  render();
+}
+
+function deleteShift(id) {
+  if (!confirm("この勤務データを削除しますか？")) return;
+  shifts = shifts.filter(s => s.id !== id);
+  saveShifts();
+  render();
+}
+
+function render() {
+  const month = document.getElementById("monthFilter").value;
+  const filtered = shifts
+    .filter(s => s.date.startsWith(month))
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const total = filtered.reduce((sum, s) => sum + s.minutes, 0);
+  const days = new Set(filtered.map(s => s.date)).size;
+
+  document.getElementById("totalHours").textContent =
+    formatHours(total);
+  document.getElementById("totalDays").textContent =
+    `勤務日数 ${days}日`;
+
+  const list = document.getElementById("shiftList");
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty">この月の勤務データはありません</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(s => `
+    <div class="shift-item">
+      <div class="shift-top">
+        <span class="shift-name">${escapeHTML(s.workplace)}</span>
+        <button class="delete-button"
+          onclick="deleteShift(${s.id})">削除</button>
+      </div>
+      <p class="small">${escapeHTML(s.date)}</p>
+      <p class="shift-time">
+        ${escapeHTML(s.start)} ～ ${escapeHTML(s.end)}
+      </p>
+      <p class="small">
+        休憩 ${s.breakMinutes}分 ／ 実働 ${formatHours(s.minutes)}
+      </p>
+      ${s.memo ? `<p class="small">${escapeHTML(s.memo)}</p>` : ""}
+    </div>
+  `).join("");
+}
+
+document.getElementById("monthFilter")
+  .addEventListener("change", render);
+
+render();
+</script>
+
 </body>
 </html>
