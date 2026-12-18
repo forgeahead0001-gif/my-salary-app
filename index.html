@@ -22,19 +22,25 @@ section.active{display:block}
 h2{font-size:17px;margin:0 0 13px}
 h3{font-size:14px;margin:15px 0 8px}
 label{display:block;font-size:12px;color:#777;margin:12px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;background:white;font-size:16px;color:#302b35}
-button{font-size:14px;cursor:pointer}
+input,select{width:100%;min-width:0;padding:11px 8px;border:1px solid #ddd;border-radius:10px;background:white;font-size:16px;color:#302b35}
+button{font-size:13px;cursor:pointer}
 .primary{width:100%;border:0;border-radius:11px;background:#80649b;color:white;padding:14px;font-weight:bold;margin-top:13px}
 .secondary{border:0;border-radius:9px;background:#eee8f3;color:#65596d;padding:10px}
 .danger{border:0;border-radius:9px;background:#fff0f0;color:#bd5555;padding:10px}
-.choice-buttons{display:flex;flex-wrap:wrap;gap:8px}
-.choice-btn{border:1px solid #ddd;border-radius:10px;background:white;color:#65596d;padding:12px 13px;font-weight:bold}
+.choice-btn{border:1px solid #ddd;border-radius:9px;background:white;color:#65596d;padding:10px 9px;font-weight:bold;white-space:nowrap}
 .choice-btn.selected{background:#80649b;color:white;border-color:#80649b}
-.time-buttons .choice-btn{flex:1 1 calc(50% - 8px);min-width:125px}
-.week-buttons .choice-btn{flex:1;min-width:38px;padding:13px 5px}
+.workplace-row{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.workplace-row:last-child{border-bottom:0}
+.workplace-row-name{font-size:13px;font-weight:bold;line-height:1.4;overflow-wrap:anywhere}
+.workplace-row-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.workplace-row-buttons .choice-btn{font-size:12px;padding:10px 8px}
+.week-buttons{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week-buttons .choice-btn{padding:12px 2px}
 .month-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .month-buttons .choice-btn{padding:12px 4px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.time-entry{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.time-entry label{font-size:11px;margin:12px 0 5px}
+.time-entry input{font-size:15px;padding:10px 4px}
 .item{border-top:1px solid #eee;padding:13px 0}
 .item-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .item-name{font-weight:bold;font-size:14px}
@@ -71,23 +77,16 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
 <label>日付</label>
 <input type="date" id="shiftDate">
 
-<label>勤務先</label>
-<div id="workplaceButtons" class="choice-buttons"></div>
+<label>勤務先・勤務時間</label>
+<div id="workplaceButtons"></div>
 
-<label>勤務先名（その他の場合）</label>
-<input type="text" id="shiftOther" placeholder="勤務先名を入力" class="hidden">
-
-<label>勤務時間・登録区分</label>
-<div class="choice-buttons time-buttons">
-<button type="button" class="choice-btn" onclick="setTimePreset('06:00','10:00',this)">6:00〜10:00</button>
-<button type="button" class="choice-btn" onclick="setTimePreset('16:00','21:45',this)">16:00〜21:45</button>
-<button type="button" class="choice-btn" onclick="setTimePreset('16:00','21:00',this)">16:00〜21:00</button>
-<button type="button" class="choice-btn" onclick="setTimePreset('21:00','00:45',this)">21:00〜0:45</button>
-<button type="button" class="choice-btn" onclick="setPaidMode(this)">有給休暇</button>
+<div id="otherWorkplaceArea" class="hidden">
+<label>勤務先名</label>
+<input type="text" id="shiftOther" placeholder="勤務先名を入力">
 </div>
 
-<div id="normalTimeFields">
-<div class="grid">
+<div id="normalTimeFields" class="hidden">
+<div class="time-entry">
 <div>
 <label>出勤時刻</label>
 <input type="time" id="shiftStart">
@@ -96,38 +95,46 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
 <label>退勤時刻</label>
 <input type="time" id="shiftEnd">
 </div>
-</div>
-<label>休憩時間（分）</label>
+<div>
+<label>休憩（分）</label>
 <input type="number" id="shiftBreak" min="0" value="0">
+</div>
+</div>
 </div>
 
 <div id="paidInfo" class="hidden">
 <div class="note">有給1日分の所定時間と基本時給から給与額を計算するよ。実働時間には含まれないよ。</div>
 </div>
 
-<label>メモ</label>
-<input type="text" id="shiftMemo" placeholder="任意">
-
 <button class="primary" id="singleSaveButton" onclick="addShift()">シフトを登録</button>
 </div>
 
 <div class="card">
 <h2>曜日固定シフトを一括登録</h2>
-<div class="note">選んだ勤務先・勤務時間・曜日で、指定した月のシフトをまとめて登録するよ。</div>
+<div class="note">勤務先・勤務時間・曜日・月を複数選択して、まとめて登録できるよ。</div>
 
-<label>勤務先</label>
-<div id="bulkWorkplaceButtons" class="choice-buttons"></div>
+<label>勤務先・勤務時間</label>
+<div id="bulkWorkplaceButtons"></div>
 
-<label>勤務時間</label>
-<div class="choice-buttons time-buttons">
-<button type="button" class="choice-btn" onclick="setBulkTime('06:00','10:00',this)">6:00〜10:00</button>
-<button type="button" class="choice-btn" onclick="setBulkTime('16:00','21:45',this)">16:00〜21:45</button>
-<button type="button" class="choice-btn" onclick="setBulkTime('16:00','21:00',this)">16:00〜21:00</button>
-<button type="button" class="choice-btn" onclick="setBulkTime('21:00','00:45',this)">21:00〜0:45</button>
+<div id="bulkManualArea" class="hidden">
+<div class="time-entry">
+<div>
+<label>出勤時刻</label>
+<input type="time" id="bulkStart">
+</div>
+<div>
+<label>退勤時刻</label>
+<input type="time" id="bulkEnd">
+</div>
+<div>
+<label>休憩（分）</label>
+<input type="number" id="bulkBreak" min="0" value="0">
+</div>
+</div>
 </div>
 
 <label>曜日（複数選択可）</label>
-<div class="choice-buttons week-buttons" id="weekdayButtons">
+<div class="week-buttons" id="weekdayButtons">
 <button type="button" class="choice-btn" data-day="1" onclick="toggleWeekday(1,this)">月</button>
 <button type="button" class="choice-btn" data-day="2" onclick="toggleWeekday(2,this)">火</button>
 <button type="button" class="choice-btn" data-day="3" onclick="toggleWeekday(3,this)">水</button>
@@ -140,7 +147,7 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
 <label>年</label>
 <select id="bulkYear"></select>
 
-<label>月</label>
+<label>月（複数選択可）</label>
 <div class="month-buttons" id="monthButtons">
 <button type="button" class="choice-btn" onclick="selectMonth(1,this)">1月</button>
 <button type="button" class="choice-btn" onclick="selectMonth(2,this)">2月</button>
@@ -157,14 +164,15 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
 </div>
 
 <button class="primary" onclick="bulkRegister()">選択した曜日に一括登録</button>
-<div class="note">同じ日・同じ勤務先・同じ時間のシフトがすでにある場合は、二重登録しないよ。</div>
+<div class="note">同じ日・同じ勤務先・同じ時間の登録がある場合は二重登録しないよ。</div>
 </div>
 
 <div class="card">
 <h2>勤務履歴</h2>
 <label>表示する月</label>
 <input type="month" id="monthFilter" onchange="renderShifts()">
-<div class="grid" style="margin-top:14px">
+
+<div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
 <div>
 <div class="muted">実働時間</div>
 <div class="total" id="totalHours">0時間</div>
@@ -174,7 +182,7 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
 <div class="total" id="totalDays">0日</div>
 </div>
 </div>
-<div class="grid" style="margin-top:12px">
+<div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
 <div>
 <div class="muted">有給取得日数</div>
 <div class="total" id="paidDays">0日</div>
@@ -197,7 +205,7 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
 <label>勤務先名</label>
 <input type="text" id="wpName" placeholder="勤務先名">
 
-<div class="grid">
+<div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <div>
 <label>基本時給（円）</label>
 <input type="number" id="wpHourly" min="0" placeholder="例：1280">
@@ -208,7 +216,7 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
 </div>
 </div>
 
-<div class="grid">
+<div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <div>
 <label>交通費（1勤務・円）</label>
 <input type="number" id="wpTransport" min="0" placeholder="0">
@@ -219,7 +227,7 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
 </div>
 </div>
 
-<div class="grid">
+<div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <div>
 <label>給料日</label>
 <select id="wpPayday">
@@ -276,13 +284,11 @@ return value?JSON.parse(value):fallback;
 let shifts=loadData(SHIFT_KEY,[]);
 let workplaces=loadData(WP_KEY,null);
 let selectedWorkplaceId="";
-let selectedTime=null;
+let selectedChoice=null;
 let bulkWorkplaceId="";
-let bulkStart="";
-let bulkEnd="";
+let bulkChoice=null;
 let selectedWeekdays=[];
-let selectedMonth=null;
-let paidMode=false;
+let selectedMonths=[];
 
 if(!Array.isArray(shifts))shifts=[];
 
@@ -328,54 +334,111 @@ function getWorkplace(id){
 return workplaces.find(w=>w.id===id);
 }
 
+function getPresets(w){
+const name=(w.name||"").replace(/\s/g,"");
+if(name.includes("アスモ")){
+return [
+{label:"6:00〜10:00",start:"06:00",end:"10:00"},
+{label:"15:30〜18:30",start:"15:30",end:"18:30"},
+{label:"有給",type:"paid"}
+];
+}
+if(name.includes("SBS")){
+return [
+{label:"16:00〜21:00",start:"16:00",end:"21:00"},
+{label:"16:00〜21:45",start:"16:00",end:"21:45"},
+{label:"有給",type:"paid"}
+];
+}
+if(name.includes("ヒューテック")){
+return [
+{label:"21:00〜0:45",start:"21:00",end:"00:45"},
+{label:"有給",type:"paid"}
+];
+}
+return [{label:"時間を入力",type:"manual"}];
+}
+
 function renderWorkplaceButtons(){
 const active=workplaces.filter(w=>w.active!==false);
-document.getElementById("workplaceButtons").innerHTML=
-active.map(w=>`<button type="button" class="choice-btn ${selectedWorkplaceId===w.id?"selected":""}" onclick="selectWorkplace('${escapeHTML(w.id)}')">${escapeHTML(w.name)}</button>`).join("")+
-`<button type="button" class="choice-btn ${selectedWorkplaceId==="__other__"?"selected":""}" onclick="selectWorkplace('__other__')">その他</button>`;
+const sorted=active.sort((a,b)=>{
+const order=w=>w.name.includes("アスモ")?0:w.name.includes("SBS")?1:w.name.includes("ヒューテック")?2:3;
+return order(a)-order(b);
+});
 
-document.getElementById("bulkWorkplaceButtons").innerHTML=
-active.map(w=>`<button type="button" class="choice-btn ${bulkWorkplaceId===w.id?"selected":""}" onclick="selectBulkWorkplace('${escapeHTML(w.id)}')">${escapeHTML(w.name)}</button>`).join("");
+document.getElementById("workplaceButtons").innerHTML=sorted.map(w=>{
+const buttons=getPresets(w).map(p=>{
+const key=p.type==="paid"?"paid":p.type==="manual"?"manual":p.start+"-"+p.end;
+const selected=selectedWorkplaceId===w.id&&selectedChoice?.key===key;
+return `<button type="button" class="choice-btn ${selected?"selected":""}" onclick="selectSingleChoice('${escapeHTML(w.id)}','${key}','${p.start||""}','${p.end||""}',this)">${p.label}</button>`;
+}).join("");
+return `<div class="workplace-row">
+<div class="workplace-row-name">${escapeHTML(w.name)}</div>
+<div class="workplace-row-buttons">${buttons}</div>
+</div>`;
+}).join("")+
+`<div class="workplace-row">
+<div class="workplace-row-name">その他</div>
+<div class="workplace-row-buttons">
+<button type="button" class="choice-btn ${selectedWorkplaceId==="__other__"?"selected":""}" onclick="selectOther()">勤務先を入力</button>
+</div>
+</div>`;
+
+document.getElementById("bulkWorkplaceButtons").innerHTML=sorted.map(w=>{
+const buttons=getPresets(w).map(p=>{
+const key=p.type==="paid"?"paid":p.type==="manual"?"manual":p.start+"-"+p.end;
+const selected=bulkWorkplaceId===w.id&&bulkChoice?.key===key;
+return `<button type="button" class="choice-btn ${selected?"selected":""}" onclick="selectBulkChoice('${escapeHTML(w.id)}','${key}','${p.start||""}','${p.end||""}')">${p.label}</button>`;
+}).join("");
+return `<div class="workplace-row">
+<div class="workplace-row-name">${escapeHTML(w.name)}</div>
+<div class="workplace-row-buttons">${buttons}</div>
+</div>`;
+}).join("");
 }
-function selectWorkplace(id){
+
+function selectSingleChoice(id,key,start,end){
 selectedWorkplaceId=id;
-document.getElementById("shiftOther").classList.toggle("hidden",id!=="__other__");
-renderWorkplaceButtons();
-}
-function selectBulkWorkplace(id){
-bulkWorkplaceId=id;
-renderWorkplaceButtons();
-}
-function setTimePreset(start,end,button){
-paidMode=false;
-selectedTime={start,end};
-document.getElementById("normalTimeFields").classList.remove("hidden");
-document.getElementById("paidInfo").classList.add("hidden");
+selectedChoice={key,start,end,type:key==="paid"?"paid":key==="manual"?"manual":"work"};
+document.getElementById("otherWorkplaceArea").classList.add("hidden");
+document.getElementById("normalTimeFields").classList.toggle("hidden",selectedChoice.type==="paid");
+document.getElementById("paidInfo").classList.toggle("hidden",selectedChoice.type!=="paid");
+if(selectedChoice.type==="work"){
 document.getElementById("shiftStart").value=start;
 document.getElementById("shiftEnd").value=end;
+}else if(selectedChoice.type==="manual"){
+document.getElementById("shiftStart").value="";
+document.getElementById("shiftEnd").value="";
+}
+document.getElementById("singleSaveButton").textContent=selectedChoice.type==="paid"?"有給を登録":"シフトを登録";
+renderWorkplaceButtons();
+}
+
+function selectOther(){
+selectedWorkplaceId="__other__";
+selectedChoice={key:"manual",type:"manual"};
+document.getElementById("otherWorkplaceArea").classList.remove("hidden");
+document.getElementById("normalTimeFields").classList.remove("hidden");
+document.getElementById("paidInfo").classList.add("hidden");
+document.getElementById("shiftStart").value="";
+document.getElementById("shiftEnd").value="";
 document.getElementById("singleSaveButton").textContent="シフトを登録";
-document.querySelectorAll(".time-buttons .choice-btn").forEach(b=>b.classList.remove("selected"));
-button.classList.add("selected");
+renderWorkplaceButtons();
 }
-function setPaidMode(button){
-paidMode=true;
-selectedTime=null;
-document.getElementById("normalTimeFields").classList.add("hidden");
-document.getElementById("paidInfo").classList.remove("hidden");
-document.getElementById("singleSaveButton").textContent="有給を登録";
-document.querySelectorAll(".time-buttons .choice-btn").forEach(b=>b.classList.remove("selected"));
-button.classList.add("selected");
+
+function selectBulkChoice(id,key,start,end){
+bulkWorkplaceId=id;
+bulkChoice={key,start,end,type:key==="paid"?"paid":key==="manual"?"manual":"work"};
+document.getElementById("bulkManualArea").classList.toggle("hidden",bulkChoice.type!=="manual");
+if(bulkChoice.type==="manual"){
+document.getElementById("bulkStart").value="";
+document.getElementById("bulkEnd").value="";
 }
-function setBulkTime(start,end,button){
-bulkStart=start;
-bulkEnd=end;
-document.querySelectorAll("#shifts .card:nth-of-type(2) .time-buttons .choice-btn").forEach(b=>b.classList.remove("selected"));
-button.classList.add("selected");
+renderWorkplaceButtons();
 }
 
 function addShift(){
 const date=document.getElementById("shiftDate").value;
-const memo=document.getElementById("shiftMemo").value.trim();
 let workplace="";
 let workplaceId=selectedWorkplaceId;
 let w=null;
@@ -386,12 +449,12 @@ workplace=document.getElementById("shiftOther").value.trim();
 w=getWorkplace(workplaceId);
 workplace=w?w.name:"";
 }
-if(!date||!workplace){
-alert("日付と勤務先を選択してね");
+if(!date||!workplace||!selectedChoice){
+alert("日付・勤務先・勤務時間を選択してね");
 return;
 }
 
-if(paidMode){
+if(selectedChoice.type==="paid"){
 if(!w){
 alert("有給は登録済みの勤務先を選んでね");
 return;
@@ -408,14 +471,14 @@ return;
 }
 shifts.push({
 id:Date.now(),date,workplace,workplaceId,type:"paid",
-paidHours:hours,paidRate:rate,paidAmount:Math.round(hours*rate),memo
+paidHours:hours,paidRate:rate,paidAmount:Math.round(hours*rate)
 });
 }else{
 const start=document.getElementById("shiftStart").value;
 const end=document.getElementById("shiftEnd").value;
 const breakMinutes=Number(document.getElementById("shiftBreak").value)||0;
 if(!start||!end){
-alert("勤務時間を選択してね");
+alert("出勤時刻と退勤時刻を入力してね");
 return;
 }
 const minutes=getWorkMinutes({start,end,breakMinutes});
@@ -425,23 +488,20 @@ return;
 }
 shifts.push({
 id:Date.now(),date,workplace,workplaceId:workplaceId==="__other__"?"":workplaceId,
-type:"work",start,end,breakMinutes,memo,minutes
+type:"work",start,end,breakMinutes,minutes
 });
 }
 saveShifts();
 selectedWorkplaceId="";
-selectedTime=null;
-paidMode=false;
+selectedChoice=null;
 document.getElementById("shiftOther").value="";
-document.getElementById("shiftOther").classList.add("hidden");
+document.getElementById("otherWorkplaceArea").classList.add("hidden");
 document.getElementById("shiftStart").value="";
 document.getElementById("shiftEnd").value="";
 document.getElementById("shiftBreak").value="0";
-document.getElementById("shiftMemo").value="";
-document.getElementById("normalTimeFields").classList.remove("hidden");
+document.getElementById("normalTimeFields").classList.add("hidden");
 document.getElementById("paidInfo").classList.add("hidden");
 document.getElementById("singleSaveButton").textContent="シフトを登録";
-document.querySelectorAll(".time-buttons .choice-btn").forEach(b=>b.classList.remove("selected"));
 renderWorkplaceButtons();
 renderShifts();
 alert("登録したよ！");
@@ -457,41 +517,81 @@ button.classList.add("selected");
 }
 }
 function selectMonth(month,button){
-selectedMonth=month;
-document.querySelectorAll("#monthButtons .choice-btn").forEach(b=>b.classList.remove("selected"));
+if(selectedMonths.includes(month)){
+selectedMonths=selectedMonths.filter(x=>x!==month);
+button.classList.remove("selected");
+}else{
+selectedMonths.push(month);
 button.classList.add("selected");
+}
 }
 function dateString(year,month,day){
 return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
 }
+
 function bulkRegister(){
 const year=Number(document.getElementById("bulkYear").value);
-const month=selectedMonth;
 const w=getWorkplace(bulkWorkplaceId);
-if(!w||!bulkStart||!bulkEnd||selectedWeekdays.length===0||!month){
-alert("勤務先・勤務時間・曜日・年・月をすべて選んでね");
+if(!w||!bulkChoice||selectedWeekdays.length===0||selectedMonths.length===0){
+alert("勤務先・勤務時間・曜日・月をすべて選んでね");
 return;
 }
-const lastDay=new Date(year,month,0).getDate();
+let start=bulkChoice.start;
+let end=bulkChoice.end;
+let breakMinutes=0;
+
+if(bulkChoice.type==="manual"){
+start=document.getElementById("bulkStart").value;
+end=document.getElementById("bulkEnd").value;
+breakMinutes=Number(document.getElementById("bulkBreak").value)||0;
+if(!start||!end){
+alert("出勤時刻と退勤時刻を入力してね");
+return;
+}
+}
+
 let added=0,skipped=0;
+const months=[...selectedMonths].sort((a,b)=>a-b);
+
+months.forEach(month=>{
+const lastDay=new Date(year,month,0).getDate();
 for(let day=1;day<=lastDay;day++){
 const date=dateString(year,month,day);
 const weekday=new Date(year,month-1,day).getDay();
 if(!selectedWeekdays.includes(weekday))continue;
+
+if(bulkChoice.type==="paid"){
+const hours=Number(w.paidHours)||0;
+const rate=Number(w.hourly)||0;
+if(hours<=0||rate<=0){
+alert("勤務先管理で有給時間と基本時給を設定してね");
+return;
+}
+const exists=shifts.some(s=>s.date===date&&s.workplaceId===w.id&&s.type==="paid");
+if(exists){skipped++;continue;}
+shifts.push({
+id:Date.now()+added+Math.floor(Math.random()*10000),
+date,workplace:w.name,workplaceId:w.id,type:"paid",
+paidHours:hours,paidRate:rate,paidAmount:Math.round(hours*rate)
+});
+}else{
 const exists=shifts.some(s=>
 s.date===date&&
 (s.workplaceId===w.id||(!s.workplaceId&&s.workplace===w.name))&&
-s.type!=="paid"&&s.start===bulkStart&&s.end===bulkEnd
+s.type!=="paid"&&s.start===start&&s.end===end
 );
 if(exists){skipped++;continue;}
-const minutes=getWorkMinutes({start:bulkStart,end:bulkEnd,breakMinutes:0});
+const minutes=getWorkMinutes({start,end,breakMinutes});
 shifts.push({
-id:Date.now()+day+Math.floor(Math.random()*1000),
+id:Date.now()+added+Math.floor(Math.random()*10000),
 date,workplace:w.name,workplaceId:w.id,type:"work",
-start:bulkStart,end:bulkEnd,breakMinutes:0,memo:"",minutes
+start,end,breakMinutes,minutes
 });
+}
 added++;
 }
+});
+
 saveShifts();
 renderShifts();
 alert(added+"件登録したよ！"+(skipped?"\n"+skipped+"件は重複のため登録しなかったよ。":""));
@@ -542,7 +642,6 @@ return `<div class="item">
 ${paid?
 "有給："+Number(s.paidHours||0)+"時間 ／ 給与見込："+Number(s.paidAmount||0).toLocaleString()+"円":
 escapeHTML(s.start)+"〜"+escapeHTML(s.end)+" ／ 休憩 "+(Number(s.breakMinutes)||0)+"分"}
-${s.memo?"<br>メモ："+escapeHTML(s.memo):""}
 </div>
 <div class="actions">
 <button class="danger" onclick="deleteShift('${escapeHTML(s.id)}')">削除</button>
@@ -613,8 +712,8 @@ const w=getWorkplace(id);
 if(!w)return;
 if(!confirm("「"+w.name+"」を削除する？\n過去のシフト履歴は残るよ。"))return;
 workplaces=workplaces.filter(x=>x.id!==id);
-if(selectedWorkplaceId===id)selectedWorkplaceId="";
-if(bulkWorkplaceId===id)bulkWorkplaceId="";
+if(selectedWorkplaceId===id){selectedWorkplaceId="";selectedChoice=null;}
+if(bulkWorkplaceId===id){bulkWorkplaceId="";bulkChoice=null;}
 saveWorkplaces();
 renderWorkplaces();
 renderWorkplaceButtons();
@@ -664,7 +763,6 @@ const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+S
 document.getElementById("shiftDate").value=today;
 document.getElementById("monthFilter").value=today.slice(0,7);
 setupYearSelect();
-selectMonth(now.getMonth()+1,document.querySelector(`#monthButtons button:nth-child(${now.getMonth()+1})`));
 }
 setupDefaults();
 renderWorkplaceButtons();
