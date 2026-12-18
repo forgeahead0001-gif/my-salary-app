@@ -4,293 +4,672 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f5fa">
+<meta name="theme-color" content="#f7f4fb">
 <title>給与管理</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 22px 16px 40px;
-  background: #f7f5fa;
-  color: #302b38;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-}
-h1 { font-size: 25px; margin: 5px 0; }
-h2 { font-size: 19px; margin: 0 0 15px; }
-p { margin: 5px 0; }
-.card {
-  background: white;
-  border-radius: 17px;
-  padding: 18px;
-  margin: 14px 0;
-  box-shadow: 0 2px 10px #00000008;
-}
-.label { color: #77717e; font-size: 13px; }
-.amount { font-size: 30px; font-weight: bold; }
-input, button {
-  font: inherit;
-}
-input {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #ddd7e5;
-  border-radius: 10px;
-  background: white;
-  margin: 6px 0 15px;
-  color: #302b38;
-  min-height: 46px;
-}
-button {
-  border: 0;
-  border-radius: 11px;
-  padding: 13px;
-  background: #8064a8;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-button:active { opacity: .75; }
-.main-button { width: 100%; }
-.delete-button {
-  background: #f4eeee;
-  color: #a44b4b;
-  padding: 9px 13px;
-  font-size: 13px;
-}
-.shift-item {
-  border: 1px solid #eee9f2;
-  border-radius: 12px;
-  padding: 13px;
-  margin-top: 10px;
-}
-.shift-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-.shift-name { font-weight: bold; }
-.shift-time { font-size: 14px; margin-top: 8px; }
-.small { color: #77717e; font-size: 12px; }
-.row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.empty {
-  color: #88818f;
-  text-align: center;
-  padding: 24px 5px;
-  font-size: 14px;
-}
-hr { border: 0; border-top: 1px solid #eee9f2; margin: 17px 0; }
+*{box-sizing:border-box}
+body{margin:0;background:#f7f4fb;color:#302b35;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
+header{background:white;padding:20px 18px 15px;border-bottom:1px solid #eee}
+h1{font-size:23px;margin:0}
+header p{font-size:12px;color:#888;margin:6px 0 0}
+main{max-width:650px;margin:auto;padding:14px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+nav button{flex:1;padding:13px 5px;border:0;border-radius:12px;background:#e9e3ef;color:#65596d;font-weight:bold}
+nav button.active{background:#80649b;color:white}
+section{display:none}
+section.active{display:block}
+.card{background:white;border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 9px #302b3509}
+h2{font-size:17px;margin:0 0 13px}
+h3{font-size:14px;margin:15px 0 8px}
+label{display:block;font-size:12px;color:#777;margin:12px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;background:white;font-size:16px;color:#302b35}
+button{font-size:14px;cursor:pointer}
+.primary{width:100%;border:0;border-radius:11px;background:#80649b;color:white;padding:14px;font-weight:bold;margin-top:13px}
+.secondary{border:0;border-radius:9px;background:#eee8f3;color:#65596d;padding:10px}
+.danger{border:0;border-radius:9px;background:#fff0f0;color:#bd5555;padding:10px}
+.choice-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.choice-btn{border:1px solid #ddd;border-radius:10px;background:white;color:#65596d;padding:12px 13px;font-weight:bold}
+.choice-btn.selected{background:#80649b;color:white;border-color:#80649b}
+.time-buttons .choice-btn{flex:1 1 calc(50% - 8px);min-width:125px}
+.week-buttons .choice-btn{flex:1;min-width:38px;padding:13px 5px}
+.month-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.month-buttons .choice-btn{padding:12px 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{border-top:1px solid #eee;padding:13px 0}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item-name{font-weight:bold;font-size:14px}
+.small{font-size:12px;color:#888;line-height:1.7;margin-top:5px}
+.actions{display:flex;gap:7px;margin-top:9px}
+.actions button{flex:1}
+.tag{font-size:11px;background:#eee8f3;color:#70558a;padding:5px 8px;border-radius:6px;white-space:nowrap}
+.tag.paid{background:#e5f4eb;color:#287b4a}
+.total{font-size:24px;font-weight:bold;color:#80649b}
+.muted{font-size:12px;color:#999}
+.empty{text-align:center;color:#aaa;padding:18px 5px;font-size:13px}
+hr{border:0;border-top:1px solid #eee;margin:14px 0}
+.note{font-size:12px;color:#888;line-height:1.6;margin-top:8px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>給与管理</h1>
-  <p class="label">自分専用のお給料管理アプリ</p>
+<h1>給与管理</h1>
+<p>シフトと給与をまとめて管理</p>
 </header>
 
+<main>
+<nav>
+<button id="tab-shifts" class="active" onclick="showTab('shifts')">シフト管理</button>
+<button id="tab-workplaces" onclick="showTab('workplaces')">勤務先管理</button>
+</nav>
+
+<section id="shifts" class="active">
+
 <div class="card">
-  <p class="label">今月の勤務時間</p>
-  <div class="amount" id="totalHours">0時間</div>
-  <p class="small" id="totalDays">勤務日数 0日</p>
+<h2>シフト・有給登録</h2>
+
+<label>日付</label>
+<input type="date" id="shiftDate">
+
+<label>勤務先</label>
+<div id="workplaceButtons" class="choice-buttons"></div>
+
+<label>勤務先名（その他の場合）</label>
+<input type="text" id="shiftOther" placeholder="勤務先名を入力" class="hidden">
+
+<label>勤務時間・登録区分</label>
+<div class="choice-buttons time-buttons">
+<button type="button" class="choice-btn" onclick="setTimePreset('06:00','10:00',this)">6:00〜10:00</button>
+<button type="button" class="choice-btn" onclick="setTimePreset('16:00','21:45',this)">16:00〜21:45</button>
+<button type="button" class="choice-btn" onclick="setTimePreset('16:00','21:00',this)">16:00〜21:00</button>
+<button type="button" class="choice-btn" onclick="setTimePreset('21:00','00:45',this)">21:00〜0:45</button>
+<button type="button" class="choice-btn" onclick="setPaidMode(this)">有給休暇</button>
+</div>
+
+<div id="normalTimeFields">
+<div class="grid">
+<div>
+<label>出勤時刻</label>
+<input type="time" id="shiftStart">
+</div>
+<div>
+<label>退勤時刻</label>
+<input type="time" id="shiftEnd">
+</div>
+</div>
+<label>休憩時間（分）</label>
+<input type="number" id="shiftBreak" min="0" value="0">
+</div>
+
+<div id="paidInfo" class="hidden">
+<div class="note">有給1日分の所定時間と基本時給から給与額を計算するよ。実働時間には含まれないよ。</div>
+</div>
+
+<label>メモ</label>
+<input type="text" id="shiftMemo" placeholder="任意">
+
+<button class="primary" id="singleSaveButton" onclick="addShift()">シフトを登録</button>
 </div>
 
 <div class="card">
-  <h2>📅 シフトを登録</h2>
+<h2>曜日固定シフトを一括登録</h2>
+<div class="note">選んだ勤務先・勤務時間・曜日で、指定した月のシフトをまとめて登録するよ。</div>
 
-  <label class="label" for="workDate">勤務日</label>
-  <input type="date" id="workDate">
+<label>勤務先</label>
+<div id="bulkWorkplaceButtons" class="choice-buttons"></div>
 
-  <label class="label" for="workplace">勤務先</label>
-  <input type="text" id="workplace" placeholder="勤務先の名前">
+<label>勤務時間</label>
+<div class="choice-buttons time-buttons">
+<button type="button" class="choice-btn" onclick="setBulkTime('06:00','10:00',this)">6:00〜10:00</button>
+<button type="button" class="choice-btn" onclick="setBulkTime('16:00','21:45',this)">16:00〜21:45</button>
+<button type="button" class="choice-btn" onclick="setBulkTime('16:00','21:00',this)">16:00〜21:00</button>
+<button type="button" class="choice-btn" onclick="setBulkTime('21:00','00:45',this)">21:00〜0:45</button>
+</div>
 
-  <div class="row">
-    <div>
-      <label class="label" for="startTime">出勤時刻</label>
-      <input type="time" id="startTime" value="16:00">
-    </div>
-    <div>
-      <label class="label" for="endTime">退勤時刻</label>
-      <input type="time" id="endTime" value="21:45">
-    </div>
-  </div>
+<label>曜日（複数選択可）</label>
+<div class="choice-buttons week-buttons" id="weekdayButtons">
+<button type="button" class="choice-btn" data-day="1" onclick="toggleWeekday(1,this)">月</button>
+<button type="button" class="choice-btn" data-day="2" onclick="toggleWeekday(2,this)">火</button>
+<button type="button" class="choice-btn" data-day="3" onclick="toggleWeekday(3,this)">水</button>
+<button type="button" class="choice-btn" data-day="4" onclick="toggleWeekday(4,this)">木</button>
+<button type="button" class="choice-btn" data-day="5" onclick="toggleWeekday(5,this)">金</button>
+<button type="button" class="choice-btn" data-day="6" onclick="toggleWeekday(6,this)">土</button>
+<button type="button" class="choice-btn" data-day="0" onclick="toggleWeekday(0,this)">日</button>
+</div>
 
-  <label class="label" for="breakTime">休憩時間（分）</label>
-  <input type="number" id="breakTime" value="0" min="0" step="1">
+<label>年</label>
+<select id="bulkYear"></select>
 
-  <label class="label" for="memo">メモ（任意）</label>
-  <input type="text" id="memo" placeholder="メモを入力">
+<label>月</label>
+<div class="month-buttons" id="monthButtons">
+<button type="button" class="choice-btn" onclick="selectMonth(1,this)">1月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(2,this)">2月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(3,this)">3月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(4,this)">4月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(5,this)">5月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(6,this)">6月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(7,this)">7月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(8,this)">8月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(9,this)">9月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(10,this)">10月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(11,this)">11月</button>
+<button type="button" class="choice-btn" onclick="selectMonth(12,this)">12月</button>
+</div>
 
-  <button class="main-button" onclick="addShift()">＋ シフトを登録する</button>
-  <p class="small" id="message"></p>
+<button class="primary" onclick="bulkRegister()">選択した曜日に一括登録</button>
+<div class="note">同じ日・同じ勤務先・同じ時間のシフトがすでにある場合は、二重登録しないよ。</div>
 </div>
 
 <div class="card">
-  <h2>📋 勤務履歴</h2>
-
-  <label class="label" for="monthFilter">表示する月</label>
-  <input type="month" id="monthFilter">
-
-  <div id="shiftList">
-    <div class="empty">まだ勤務データがありません</div>
-  </div>
+<h2>勤務履歴</h2>
+<label>表示する月</label>
+<input type="month" id="monthFilter" onchange="renderShifts()">
+<div class="grid" style="margin-top:14px">
+<div>
+<div class="muted">実働時間</div>
+<div class="total" id="totalHours">0時間</div>
 </div>
+<div>
+<div class="muted">通常勤務日数</div>
+<div class="total" id="totalDays">0日</div>
+</div>
+</div>
+<div class="grid" style="margin-top:12px">
+<div>
+<div class="muted">有給取得日数</div>
+<div class="total" id="paidDays">0日</div>
+</div>
+<div>
+<div class="muted">有給給与見込</div>
+<div class="total" id="paidTotal">0円</div>
+</div>
+</div>
+<hr>
+<div id="shiftList"></div>
+</div>
+</section>
+
+<section id="workplaces">
+<div class="card">
+<h2 id="workplaceFormTitle">勤務先を登録</h2>
+<input type="hidden" id="workplaceId">
+
+<label>勤務先名</label>
+<input type="text" id="wpName" placeholder="勤務先名">
+
+<div class="grid">
+<div>
+<label>基本時給（円）</label>
+<input type="number" id="wpHourly" min="0" placeholder="例：1280">
+</div>
+<div>
+<label>深夜時給（円）</label>
+<input type="number" id="wpNightly" min="0" placeholder="未設定なら空欄">
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>交通費（1勤務・円）</label>
+<input type="number" id="wpTransport" min="0" placeholder="0">
+</div>
+<div>
+<label>有給1日分の時間</label>
+<input type="number" id="wpPaidHours" min="0" step="0.25" placeholder="例：3.75">
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>給料日</label>
+<select id="wpPayday">
+<option value="">未設定</option>
+<option value="末日">末日</option>
+<option value="5">5日</option>
+<option value="10">10日</option>
+<option value="15">15日</option>
+<option value="20">20日</option>
+<option value="25">25日</option>
+</select>
+</div>
+<div>
+<label>締め日</label>
+<select id="wpClosing">
+<option value="">未設定</option>
+<option value="末日">末日</option>
+<option value="5">5日</option>
+<option value="10">10日</option>
+<option value="15">15日</option>
+<option value="20">20日</option>
+<option value="25">25日</option>
+</select>
+</div>
+</div>
+
+<label>深夜勤務の開始時刻</label>
+<input type="time" id="wpNightStart" value="22:00">
+<label>深夜勤務の終了時刻</label>
+<input type="time" id="wpNightEnd" value="05:00">
+
+<button class="primary" onclick="saveWorkplace()">勤務先を保存</button>
+<button class="secondary" style="width:100%;margin-top:8px" onclick="resetWorkplaceForm()">入力をクリア</button>
+</div>
+
+<div class="card">
+<h2>登録済みの勤務先</h2>
+<div id="workplaceList"></div>
+</div>
+</section>
+</main>
 
 <script>
-const STORAGE_KEY = "salaryAppShifts";
+const SHIFT_KEY="salaryAppShifts";
+const WP_KEY="salaryAppWorkplaces";
 
-function loadShifts() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  } catch {
-    return [];
-  }
+function loadData(key,fallback){
+try{
+const value=localStorage.getItem(key);
+return value?JSON.parse(value):fallback;
+}catch(e){return fallback;}
 }
 
-let shifts = loadShifts();
+let shifts=loadData(SHIFT_KEY,[]);
+let workplaces=loadData(WP_KEY,null);
+let selectedWorkplaceId="";
+let selectedTime=null;
+let bulkWorkplaceId="";
+let bulkStart="";
+let bulkEnd="";
+let selectedWeekdays=[];
+let selectedMonth=null;
+let paidMode=false;
 
-function saveShifts() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
+if(!Array.isArray(shifts))shifts=[];
+
+if(!Array.isArray(workplaces)){
+workplaces=[
+{id:"wp_sbs",name:"SBS",hourly:1450,nightly:0,transport:200,paidHours:5.75,payday:"25",closing:"末日",nightStart:"22:00",nightEnd:"05:00",active:true},
+{id:"wp_asmo",name:"アスモ",hourly:1280,nightly:0,transport:0,paidHours:3,payday:"末日",closing:"",nightStart:"22:00",nightEnd:"05:00",active:true},
+{id:"wp_hutech",name:"ヒューテック",hourly:1280,nightly:0,transport:200,paidHours:3.75,payday:"15",closing:"",nightStart:"22:00",nightEnd:"05:00",active:true},
+{id:"wp_griffith",name:"グリフィス",hourly:1350,nightly:0,transport:360,paidHours:5,payday:"15",closing:"",nightStart:"22:00",nightEnd:"05:00",active:false}
+];
+saveWorkplaces();
+}else{
+workplaces.forEach(w=>{
+if(w.paidHours===undefined||w.paidHours===null){
+if(w.name==="ヒューテック")w.paidHours=3.75;
+else if(w.name==="アスモ")w.paidHours=3;
+else if(w.name==="SBS")w.paidHours=5.75;
+else if(w.name==="グリフィス")w.paidHours=5;
+else w.paidHours=0;
+}
+});
+saveWorkplaces();
 }
 
-function localDateString(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+function saveShifts(){
+localStorage.setItem(SHIFT_KEY,JSON.stringify(shifts));
+}
+function saveWorkplaces(){
+localStorage.setItem(WP_KEY,JSON.stringify(workplaces));
+}
+function escapeHTML(v){
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showTab(tab){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+document.getElementById(tab).classList.add("active");
+document.getElementById("tab-"+tab).classList.add("active");
+if(tab==="shifts")renderShifts();
+if(tab==="workplaces")renderWorkplaces();
+}
+function getWorkplace(id){
+return workplaces.find(w=>w.id===id);
 }
 
-document.getElementById("workDate").value = localDateString();
-document.getElementById("monthFilter").value =
-  localDateString().slice(0, 7);
+function renderWorkplaceButtons(){
+const active=workplaces.filter(w=>w.active!==false);
+document.getElementById("workplaceButtons").innerHTML=
+active.map(w=>`<button type="button" class="choice-btn ${selectedWorkplaceId===w.id?"selected":""}" onclick="selectWorkplace('${escapeHTML(w.id)}')">${escapeHTML(w.name)}</button>`).join("")+
+`<button type="button" class="choice-btn ${selectedWorkplaceId==="__other__"?"selected":""}" onclick="selectWorkplace('__other__')">その他</button>`;
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[c]);
+document.getElementById("bulkWorkplaceButtons").innerHTML=
+active.map(w=>`<button type="button" class="choice-btn ${bulkWorkplaceId===w.id?"selected":""}" onclick="selectBulkWorkplace('${escapeHTML(w.id)}')">${escapeHTML(w.name)}</button>`).join("");
+}
+function selectWorkplace(id){
+selectedWorkplaceId=id;
+document.getElementById("shiftOther").classList.toggle("hidden",id!=="__other__");
+renderWorkplaceButtons();
+}
+function selectBulkWorkplace(id){
+bulkWorkplaceId=id;
+renderWorkplaceButtons();
+}
+function setTimePreset(start,end,button){
+paidMode=false;
+selectedTime={start,end};
+document.getElementById("normalTimeFields").classList.remove("hidden");
+document.getElementById("paidInfo").classList.add("hidden");
+document.getElementById("shiftStart").value=start;
+document.getElementById("shiftEnd").value=end;
+document.getElementById("singleSaveButton").textContent="シフトを登録";
+document.querySelectorAll(".time-buttons .choice-btn").forEach(b=>b.classList.remove("selected"));
+button.classList.add("selected");
+}
+function setPaidMode(button){
+paidMode=true;
+selectedTime=null;
+document.getElementById("normalTimeFields").classList.add("hidden");
+document.getElementById("paidInfo").classList.remove("hidden");
+document.getElementById("singleSaveButton").textContent="有給を登録";
+document.querySelectorAll(".time-buttons .choice-btn").forEach(b=>b.classList.remove("selected"));
+button.classList.add("selected");
+}
+function setBulkTime(start,end,button){
+bulkStart=start;
+bulkEnd=end;
+document.querySelectorAll("#shifts .card:nth-of-type(2) .time-buttons .choice-btn").forEach(b=>b.classList.remove("selected"));
+button.classList.add("selected");
 }
 
-function getWorkMinutes(start, end, breakMinutes) {
-  const [sh, sm] = start.split(":").map(Number);
-  const [eh, em] = end.split(":").map(Number);
+function addShift(){
+const date=document.getElementById("shiftDate").value;
+const memo=document.getElementById("shiftMemo").value.trim();
+let workplace="";
+let workplaceId=selectedWorkplaceId;
+let w=null;
 
-  let minutes = (eh * 60 + em) - (sh * 60 + sm);
-  if (minutes <= 0) minutes += 24 * 60;
-
-  return minutes - breakMinutes;
+if(workplaceId==="__other__"){
+workplace=document.getElementById("shiftOther").value.trim();
+}else{
+w=getWorkplace(workplaceId);
+workplace=w?w.name:"";
+}
+if(!date||!workplace){
+alert("日付と勤務先を選択してね");
+return;
 }
 
-function formatHours(minutes) {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return m ? `${h}時間${m}分` : `${h}時間`;
+if(paidMode){
+if(!w){
+alert("有給は登録済みの勤務先を選んでね");
+return;
+}
+const hours=Number(w.paidHours)||0;
+const rate=Number(w.hourly)||0;
+if(hours<=0||rate<=0){
+alert("勤務先管理で「有給1日分の時間」と基本時給を設定してね");
+return;
+}
+if(shifts.some(s=>s.date===date&&s.workplaceId===workplaceId&&s.type==="paid")){
+alert("この日の有給はすでに登録されているよ");
+return;
+}
+shifts.push({
+id:Date.now(),date,workplace,workplaceId,type:"paid",
+paidHours:hours,paidRate:rate,paidAmount:Math.round(hours*rate),memo
+});
+}else{
+const start=document.getElementById("shiftStart").value;
+const end=document.getElementById("shiftEnd").value;
+const breakMinutes=Number(document.getElementById("shiftBreak").value)||0;
+if(!start||!end){
+alert("勤務時間を選択してね");
+return;
+}
+const minutes=getWorkMinutes({start,end,breakMinutes});
+if(minutes<=0){
+alert("勤務時間を確認してね");
+return;
+}
+shifts.push({
+id:Date.now(),date,workplace,workplaceId:workplaceId==="__other__"?"":workplaceId,
+type:"work",start,end,breakMinutes,memo,minutes
+});
+}
+saveShifts();
+selectedWorkplaceId="";
+selectedTime=null;
+paidMode=false;
+document.getElementById("shiftOther").value="";
+document.getElementById("shiftOther").classList.add("hidden");
+document.getElementById("shiftStart").value="";
+document.getElementById("shiftEnd").value="";
+document.getElementById("shiftBreak").value="0";
+document.getElementById("shiftMemo").value="";
+document.getElementById("normalTimeFields").classList.remove("hidden");
+document.getElementById("paidInfo").classList.add("hidden");
+document.getElementById("singleSaveButton").textContent="シフトを登録";
+document.querySelectorAll(".time-buttons .choice-btn").forEach(b=>b.classList.remove("selected"));
+renderWorkplaceButtons();
+renderShifts();
+alert("登録したよ！");
 }
 
-function addShift() {
-  const date = document.getElementById("workDate").value;
-  const workplace = document.getElementById("workplace").value.trim();
-  const start = document.getElementById("startTime").value;
-  const end = document.getElementById("endTime").value;
-  const breakMinutes = Number(document.getElementById("breakTime").value);
-  const memo = document.getElementById("memo").value.trim();
-  const message = document.getElementById("message");
-
-  if (!date || !workplace || !start || !end) {
-    message.textContent = "日付・勤務先・出勤・退勤を入力してね。";
-    return;
-  }
-
-  if (!Number.isInteger(breakMinutes) || breakMinutes < 0) {
-    message.textContent = "休憩時間を正しく入力してね。";
-    return;
-  }
-
-  const minutes = getWorkMinutes(start, end, breakMinutes);
-
-  if (minutes <= 0) {
-    message.textContent = "勤務時間と休憩時間を確認してね。";
-    return;
-  }
-
-  shifts.push({
-    id: Date.now() + Math.random(),
-    date,
-    workplace,
-    start,
-    end,
-    breakMinutes,
-    memo,
-    minutes
-  });
-
-  saveShifts();
-  document.getElementById("workplace").value = "";
-  document.getElementById("memo").value = "";
-  document.getElementById("breakTime").value = "0";
-  message.textContent = "登録しました！";
-  render();
+function toggleWeekday(day,button){
+if(selectedWeekdays.includes(day)){
+selectedWeekdays=selectedWeekdays.filter(x=>x!==day);
+button.classList.remove("selected");
+}else{
+selectedWeekdays.push(day);
+button.classList.add("selected");
+}
+}
+function selectMonth(month,button){
+selectedMonth=month;
+document.querySelectorAll("#monthButtons .choice-btn").forEach(b=>b.classList.remove("selected"));
+button.classList.add("selected");
+}
+function dateString(year,month,day){
+return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+}
+function bulkRegister(){
+const year=Number(document.getElementById("bulkYear").value);
+const month=selectedMonth;
+const w=getWorkplace(bulkWorkplaceId);
+if(!w||!bulkStart||!bulkEnd||selectedWeekdays.length===0||!month){
+alert("勤務先・勤務時間・曜日・年・月をすべて選んでね");
+return;
+}
+const lastDay=new Date(year,month,0).getDate();
+let added=0,skipped=0;
+for(let day=1;day<=lastDay;day++){
+const date=dateString(year,month,day);
+const weekday=new Date(year,month-1,day).getDay();
+if(!selectedWeekdays.includes(weekday))continue;
+const exists=shifts.some(s=>
+s.date===date&&
+(s.workplaceId===w.id||(!s.workplaceId&&s.workplace===w.name))&&
+s.type!=="paid"&&s.start===bulkStart&&s.end===bulkEnd
+);
+if(exists){skipped++;continue;}
+const minutes=getWorkMinutes({start:bulkStart,end:bulkEnd,breakMinutes:0});
+shifts.push({
+id:Date.now()+day+Math.floor(Math.random()*1000),
+date,workplace:w.name,workplaceId:w.id,type:"work",
+start:bulkStart,end:bulkEnd,breakMinutes:0,memo:"",minutes
+});
+added++;
+}
+saveShifts();
+renderShifts();
+alert(added+"件登録したよ！"+(skipped?"\n"+skipped+"件は重複のため登録しなかったよ。":""));
 }
 
-function deleteShift(id) {
-  if (!confirm("この勤務データを削除しますか？")) return;
-  shifts = shifts.filter(s => s.id !== id);
-  saveShifts();
-  render();
+function getWorkMinutes(s){
+const a=s.start.split(":").map(Number);
+const b=s.end.split(":").map(Number);
+let start=a[0]*60+a[1],end=b[0]*60+b[1];
+if(end<=start)end+=1440;
+return Math.max(0,end-start-(Number(s.breakMinutes)||0));
+}
+function formatHours(minutes){
+return (minutes/60).toFixed(2).replace(/\.?0+$/,"");
+}
+function deleteShift(id){
+if(!confirm("この登録を削除する？"))return;
+shifts=shifts.filter(s=>String(s.id)!==String(id));
+saveShifts();
+renderShifts();
+}
+function renderShifts(){
+const month=document.getElementById("monthFilter").value;
+const list=shifts.filter(s=>!month||s.date.startsWith(month))
+.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+const workList=list.filter(s=>s.type!=="paid");
+const paidList=list.filter(s=>s.type==="paid");
+const totalMinutes=workList.reduce((sum,s)=>sum+(Number(s.minutes)||getWorkMinutes(s)),0);
+const paidAmount=paidList.reduce((sum,s)=>sum+(Number(s.paidAmount)||0),0);
+document.getElementById("totalHours").textContent=formatHours(totalMinutes)+"時間";
+document.getElementById("totalDays").textContent=workList.length+"日";
+document.getElementById("paidDays").textContent=paidList.length+"日";
+document.getElementById("paidTotal").textContent=paidAmount.toLocaleString()+"円";
+
+const box=document.getElementById("shiftList");
+if(!list.length){
+box.innerHTML='<div class="empty">この月の登録はありません</div>';
+return;
+}
+box.innerHTML=list.map(s=>{
+const paid=s.type==="paid";
+return `<div class="item">
+<div class="item-head">
+<div class="item-name">${escapeHTML(s.date)}　${escapeHTML(s.workplace)}</div>
+<span class="tag ${paid?"paid":""}">${paid?"有給休暇":formatHours(Number(s.minutes)||getWorkMinutes(s))+"時間"}</span>
+</div>
+<div class="small">
+${paid?
+"有給："+Number(s.paidHours||0)+"時間 ／ 給与見込："+Number(s.paidAmount||0).toLocaleString()+"円":
+escapeHTML(s.start)+"〜"+escapeHTML(s.end)+" ／ 休憩 "+(Number(s.breakMinutes)||0)+"分"}
+${s.memo?"<br>メモ："+escapeHTML(s.memo):""}
+</div>
+<div class="actions">
+<button class="danger" onclick="deleteShift('${escapeHTML(s.id)}')">削除</button>
+</div>
+</div>`;
+}).join("");
 }
 
-function render() {
-  const month = document.getElementById("monthFilter").value;
-  const filtered = shifts
-    .filter(s => s.date.startsWith(month))
-    .sort((a, b) => b.date.localeCompare(a.date));
-
-  const total = filtered.reduce((sum, s) => sum + s.minutes, 0);
-  const days = new Set(filtered.map(s => s.date)).size;
-
-  document.getElementById("totalHours").textContent =
-    formatHours(total);
-  document.getElementById("totalDays").textContent =
-    `勤務日数 ${days}日`;
-
-  const list = document.getElementById("shiftList");
-
-  if (filtered.length === 0) {
-    list.innerHTML = '<div class="empty">この月の勤務データはありません</div>';
-    return;
-  }
-
-  list.innerHTML = filtered.map(s => `
-    <div class="shift-item">
-      <div class="shift-top">
-        <span class="shift-name">${escapeHTML(s.workplace)}</span>
-        <button class="delete-button"
-          onclick="deleteShift(${s.id})">削除</button>
-      </div>
-      <p class="small">${escapeHTML(s.date)}</p>
-      <p class="shift-time">
-        ${escapeHTML(s.start)} ～ ${escapeHTML(s.end)}
-      </p>
-      <p class="small">
-        休憩 ${s.breakMinutes}分 ／ 実働 ${formatHours(s.minutes)}
-      </p>
-      ${s.memo ? `<p class="small">${escapeHTML(s.memo)}</p>` : ""}
-    </div>
-  `).join("");
+function saveWorkplace(){
+const id=document.getElementById("workplaceId").value;
+const name=document.getElementById("wpName").value.trim();
+if(!name){alert("勤務先名を入力してね");return;}
+const data={
+id:id||"wp_"+Date.now(),
+name,
+hourly:Number(document.getElementById("wpHourly").value)||0,
+nightly:Number(document.getElementById("wpNightly").value)||0,
+transport:Number(document.getElementById("wpTransport").value)||0,
+paidHours:Number(document.getElementById("wpPaidHours").value)||0,
+payday:document.getElementById("wpPayday").value,
+closing:document.getElementById("wpClosing").value,
+nightStart:document.getElementById("wpNightStart").value||"22:00",
+nightEnd:document.getElementById("wpNightEnd").value||"05:00",
+active:true
+};
+if(id){
+const i=workplaces.findIndex(w=>w.id===id);
+if(i>=0)workplaces[i]=data;
+}else workplaces.push(data);
+saveWorkplaces();
+resetWorkplaceForm();
+renderWorkplaces();
+renderWorkplaceButtons();
+alert("勤務先を保存したよ！");
+}
+function editWorkplace(id){
+const w=getWorkplace(id);
+if(!w)return;
+document.getElementById("workplaceId").value=w.id;
+document.getElementById("wpName").value=w.name;
+document.getElementById("wpHourly").value=w.hourly||"";
+document.getElementById("wpNightly").value=w.nightly||"";
+document.getElementById("wpTransport").value=w.transport||"";
+document.getElementById("wpPaidHours").value=w.paidHours||"";
+document.getElementById("wpPayday").value=w.payday||"";
+document.getElementById("wpClosing").value=w.closing||"";
+document.getElementById("wpNightStart").value=w.nightStart||"22:00";
+document.getElementById("wpNightEnd").value=w.nightEnd||"05:00";
+document.getElementById("workplaceFormTitle").textContent="勤務先を編集";
+window.scrollTo({top:0,behavior:"smooth"});
+}
+function resetWorkplaceForm(){
+["workplaceId","wpName","wpHourly","wpNightly","wpTransport","wpPaidHours","wpPayday","wpClosing"].forEach(id=>document.getElementById(id).value="");
+document.getElementById("wpNightStart").value="22:00";
+document.getElementById("wpNightEnd").value="05:00";
+document.getElementById("workplaceFormTitle").textContent="勤務先を登録";
+}
+function toggleWorkplace(id){
+const w=getWorkplace(id);
+if(!w)return;
+w.active=w.active===false;
+saveWorkplaces();
+renderWorkplaces();
+renderWorkplaceButtons();
+}
+function deleteWorkplace(id){
+const w=getWorkplace(id);
+if(!w)return;
+if(!confirm("「"+w.name+"」を削除する？\n過去のシフト履歴は残るよ。"))return;
+workplaces=workplaces.filter(x=>x.id!==id);
+if(selectedWorkplaceId===id)selectedWorkplaceId="";
+if(bulkWorkplaceId===id)bulkWorkplaceId="";
+saveWorkplaces();
+renderWorkplaces();
+renderWorkplaceButtons();
+}
+function renderWorkplaces(){
+const box=document.getElementById("workplaceList");
+if(!workplaces.length){
+box.innerHTML='<div class="empty">勤務先はまだ登録されていません</div>';
+return;
+}
+box.innerHTML=workplaces.map(w=>`
+<div class="item">
+<div class="item-head">
+<div class="item-name">${escapeHTML(w.name)}</div>
+<span class="tag">${w.active===false?"休止中":"利用中"}</span>
+</div>
+<div class="small">
+基本時給：${Number(w.hourly||0).toLocaleString()}円<br>
+深夜時給：${w.nightly?Number(w.nightly).toLocaleString()+"円":"未設定"}<br>
+交通費：${Number(w.transport||0).toLocaleString()}円／勤務<br>
+有給1日分：${Number(w.paidHours||0)}時間<br>
+給料日：${w.payday||"未設定"}　締め日：${w.closing||"未設定"}<br>
+深夜時間：${escapeHTML(w.nightStart||"22:00")}〜${escapeHTML(w.nightEnd||"05:00")}
+</div>
+<div class="actions">
+<button class="secondary" onclick="editWorkplace('${escapeHTML(w.id)}')">編集</button>
+<button class="secondary" onclick="toggleWorkplace('${escapeHTML(w.id)}')">${w.active===false?"利用再開":"休止する"}</button>
+<button class="danger" onclick="deleteWorkplace('${escapeHTML(w.id)}')">削除</button>
+</div>
+</div>`).join("");
 }
 
-document.getElementById("monthFilter")
-  .addEventListener("change", render);
-
-render();
+function setupYearSelect(){
+const select=document.getElementById("bulkYear");
+const now=new Date();
+for(let y=now.getFullYear()-1;y<=now.getFullYear()+8;y++){
+const option=document.createElement("option");
+option.value=y;
+option.textContent=y+"年";
+select.appendChild(option);
+}
+select.value=now.getFullYear();
+}
+function setupDefaults(){
+const now=new Date();
+const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+document.getElementById("shiftDate").value=today;
+document.getElementById("monthFilter").value=today.slice(0,7);
+setupYearSelect();
+selectMonth(now.getMonth()+1,document.querySelector(`#monthButtons button:nth-child(${now.getMonth()+1})`));
+}
+setupDefaults();
+renderWorkplaceButtons();
+renderWorkplaces();
+renderShifts();
 </script>
-
 </body>
 </html>
