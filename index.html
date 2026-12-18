@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5fa">
+  <title>給与管理</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 18px;
+      background: #f7f5fa;
+      color: #292532;
+      font-family: -apple-system, sans-serif;
+    }
+    h1 { font-size: 25px; }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 18px;
+      margin: 14px 0;
+    }
+    .label { color: #777; font-size: 13px; }
+    .amount { font-size: 30px; font-weight: bold; }
+    .menu {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .menu div {
+      background: white;
+      padding: 22px 10px;
+      text-align: center;
+      border-radius: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>給与管理</h1>
+  <p>自分専用のお給料管理アプリ</p>
+
+  <div class="card">
+    <p class="label">今月の総支給予定</p>
+    <div class="amount">¥0</div>
+  </div>
+
+  <div class="card">
+    <p class="label">今月の勤務時間</p>
+    <div class="amount">0時間</div>
+  </div>
+
+  <h3>メニュー</h3>
+  <div class="menu">
+    <div>📅 シフト管理</div>
+    <div>🧮 給与計算</div>
+    <div>💰 入金管理</div>
+    <div>🏢 勤務先設定</div>
+    <div>📊 収支確認</div>
+    <div>💾 データ保存</div>
+  </div>
+</body>
+</html>
